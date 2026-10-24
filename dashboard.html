@@ -1,328 +1,425 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <title>APIShield: Live System Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0D0D0D;
-  --bg2: #121212;
-  --card: #1A1A1A;
-  --elev: #222222;
-  --text: #FFFFFF;
-  --text2: #E0E0E0;
-  --muted: #888888;
-  --mutedl: #AAAAAA;
-  --border: #2D2D2D;
-  --anom-bg: #4A151B;
-  --anom: #FF6B6B;
-  --ok-bg: #12281F;
-  --ok: #7FD1B9;
-  --warn-bg: #2E2410;
-  --warn: #E3B34F;
-  --sans: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --mono: Consolas, 'Cascadia Mono', ui-monospace, monospace;
-  color-scheme: dark;
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #FBF8F2;
+  --bg2: #F5F1E8;
+  --card: #FFFEFB;
+  --elev: #F1EDE3;
+  --ink: #161C22;
+  --text: #161C22;
+  --text2: #3A424A;
+  --muted: #7A7F85;
+  --mutedl: #5C636A;
+  --border: #E4DFD3;
+  --accent: #E2602A;
+  --accent-bg: #FCE9DF;
+  --anom: #B3261E;
+  --anom-bg: #F9DEDB;
+  --ok: #2F7A62;
+  --ok-bg: #E4EFE9;
+  --warn: #C9801A;
+  --warn-bg: #FDEBD3;
+  --head: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', Consolas, 'Cascadia Mono', ui-monospace, monospace;
+  color-scheme: light;
 }
-html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 button, input { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
 code { font-family: var(--mono); font-size: 0.9em; background: var(--elev); padding: 1px 6px; border-radius: 4px; }
 
-.page { max-width: 1600px; margin: 0 auto; padding: 32px 38px 56px; }
-h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 18px; }
-h2 { font-size: 20px; font-weight: 600; margin: 0 0 14px; line-height: 1.3; }
-section + section { margin-top: 28px; }
-.note { color: var(--muted); font-size: 13px; margin: 8px 0 0; max-width: 90ch; }
+/* ---------- shell ---------- */
+.app { display: grid; grid-template-columns: 264px 1fr; min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; padding: 22px 16px 18px; background: var(--bg); border-right: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 12px; padding: 0 6px 20px; border-bottom: 1px solid var(--border); }
+.logo { width: 38px; height: 38px; border-radius: 10px; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: var(--head); font-size: 22px; }
+.brand b { display: block; font-family: var(--head); font-weight: 400; font-size: 20px; line-height: 1.1; letter-spacing: .01em; }
+.brand span { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+.lab { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.side .lab { padding: 22px 8px 8px; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 14px; border: 0; border-radius: 12px; background: transparent; color: var(--mutedl); font-size: 15px; cursor: pointer; }
+.nav button::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #CFC9BB; flex: none; }
+.nav button:hover { background: var(--elev); }
+.nav button.active { background: var(--ink); color: #fff; font-weight: 500; }
+.nav button.active::before { background: var(--accent); }
+.spacer { flex: 1; }
+.side-chip { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.side-chip #agent { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.side-chip #agent::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.side-chip.on #agent::before { background: var(--ok); }
+.side-chip.off #agent::before { background: var(--warn); }
+.side-chip small { display: block; margin-top: 6px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
 
-.banner { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 8px; font-size: 14px; }
+.main { min-width: 0; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px 30px; padding: 26px 36px 18px; border-bottom: 1px solid var(--border); }
+.top .lab { margin-bottom: 2px; }
+h1 { margin: 0; font-family: var(--head); font-weight: 400; font-size: 40px; line-height: 1.1; letter-spacing: .005em; }
+h2 { margin: 0; font-family: var(--head); font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: .01em; }
+.stats { display: flex; gap: 0; }
+.stat { padding: 0 22px; border-left: 1px solid var(--border); }
+.stat:first-child { border-left: 0; padding-left: 0; }
+.stat:last-child { padding-right: 0; }
+.stat .v { font-family: var(--mono); font-size: 14px; font-weight: 500; margin-top: 2px; overflow-wrap: anywhere; }
+.view { padding: 24px 36px 56px; }
+.caution { margin: 0 0 18px; padding: 9px 14px; border-radius: 10px; background: var(--warn-bg); color: #7A4E0B; font-size: 13px; }
+
+/* ---------- cards & tiles ---------- */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+.card + .card, .grid + .card, .card + .grid, .tiles + .grid, .tiles + .card, .banner + .card { margin-top: 20px; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+.card-head .lab { text-align: right; }
+.cap { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; }
+.grid { display: grid; grid-template-columns: minmax(300px, 1fr) 2fr; gap: 20px; align-items: start; }
+.tiles, .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.tile, .metric { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; min-width: 0; }
+.tile .lab, .metric .lab { font-size: 11px; }
+.tile .val, .metric .val { margin-top: 6px; font-family: var(--head); font-size: 38px; line-height: 1.1; font-weight: 400; font-variant-numeric: tabular-nums; }
+.tile .val.empty { color: #C6C1B5; }
+.tile .sub { margin-top: 4px; font-family: var(--mono); font-size: 11px; color: var(--muted); min-height: 1.4em; }
+.tile.key { background: var(--ink); border-color: var(--ink); }
+.tile.key .lab, .tile.key .sub { color: #AEB4BA; }
+.tile.key .val { color: #fff; }
+.tile.key.flag { background: var(--anom); border-color: var(--anom); }
+.tile.key.flag .lab, .tile.key.flag .sub { color: #F5CFCB; }
+.metrics { margin-bottom: 16px; }
+
+/* ---------- donut ---------- */
+.donut-row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px; }
+.donut { position: relative; width: 156px; height: 156px; flex: none; }
+.donut svg { width: 100%; height: 100%; display: block; }
+.d-track { fill: none; stroke: #E6E2D8; stroke-width: 14; }
+.d-arc { fill: none; stroke: var(--muted); stroke-width: 14; stroke-linecap: butt; transition: stroke-dasharray .5s ease; }
+.lvl-high .d-arc { stroke: var(--anom); }
+.lvl-mid .d-arc { stroke: var(--accent); }
+.lvl-low .d-arc { stroke: var(--ok); }
+.donut .mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+#d-num { font-family: var(--head); font-size: 48px; line-height: 1; }
+#d-lab { margin-top: 4px; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--muted); }
+.lvl-high #d-lab { color: var(--anom); }
+.kvlist { flex: 1; min-width: 170px; display: grid; gap: 10px; }
+.kvlist div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.kvlist .k { font-size: 13px; color: var(--mutedl); }
+.kvlist .val { font-family: var(--mono); font-size: 13px; font-weight: 500; text-align: right; }
+.kvlist .val.empty { color: #C6C1B5; }
+.kvlist .sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+
+/* ---------- chart ---------- */
+.ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-bottom: 14px; }
+.ctrl label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text2); }
+.ctrl output { font-family: var(--mono); font-size: 13px; min-width: 3.4ch; color: var(--ink); }
+input[type=range] { accent-color: var(--accent); width: 170px; }
+.btn { background: var(--ink); border: 1px solid var(--ink); border-radius: 12px; padding: 9px 20px; font-size: 14px; font-weight: 500; cursor: pointer; color: #fff; }
+.btn:hover:not(:disabled) { background: #2B343D; }
+.btn:disabled { background: var(--elev); border-color: var(--border); color: var(--muted); cursor: not-allowed; }
+.btn.alt { background: var(--accent); border-color: var(--accent); }
+.btn.alt:hover:not(:disabled) { background: #C9501F; }
+.btn.alt:disabled { background: var(--elev); border-color: var(--border); }
+.btn.wide { width: 100%; padding: 13px; font-size: 15px; }
+.chart-wrap { position: relative; }
+#strip { display: block; width: 100%; height: 190px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+#thr-tag { position: absolute; right: 8px; transform: translateY(-115%); font-family: var(--mono); font-size: 11px; color: var(--warn); pointer-events: none; }
+.ax { position: absolute; left: 8px; font-family: var(--mono); font-size: 10px; color: var(--muted); pointer-events: none; }
+.ax.t { top: 6px; } .ax.b { bottom: 5px; }
+.key { display: flex; gap: 18px; color: var(--muted); font-family: var(--mono); font-size: 11px; margin-top: 10px; }
+.key span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; background: #B9B3A3; }
+.key span.a::before { background: var(--anom); }
+
+/* ---------- tables ---------- */
+.tbl { border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 9px 14px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+thead th { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 400; background: var(--bg); }
+th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+td.wrap, .wrap { white-space: normal; overflow-wrap: anywhere; }
+td.rem { max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
+.empty-row td { text-align: center; color: var(--muted); padding: 22px; white-space: normal; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--muted); }
+tr.conn { cursor: pointer; }
+tr.conn:hover td { background: var(--bg); }
+tr.anom td, tr.conn.anom:hover td { background: var(--anom-bg); color: var(--anom); }
+tr.conn[aria-expanded=true] td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+tr.conn.fresh.anom td { animation: flash 1.4s ease-out; }
+@keyframes flash { from { background: #F1B8B3; } to { background: var(--anom-bg); } }
+tr.det td { background: var(--bg2); white-space: normal; color: var(--text2); padding: 14px 18px; }
+tr.det ul { margin: 6px 0 0; padding-left: 18px; }
+tr.det .mono { color: var(--mutedl); overflow-wrap: anywhere; }
+.pill { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.bad { background: #fff; color: var(--anom); border: 1px solid var(--anom); }
+
+.sev { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.sev.high, .sev.unsafe { background: var(--anom-bg); color: var(--anom); }
+.sev.medium { background: var(--warn-bg); color: var(--warn); }
+.sev.info { background: var(--elev); color: var(--mutedl); }
+.sev.safe { background: var(--ok-bg); color: var(--ok); }
+
+/* ---------- banners, howto ---------- */
+.banner { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 14px; font-size: 14px; }
 .banner svg { width: 16px; height: 16px; flex: none; margin-top: 4px; }
 .banner.idle { background: var(--card); border: 1px solid var(--border); color: var(--text2); }
 .banner.good { background: var(--ok-bg); color: var(--ok); }
 .banner.bad { background: var(--anom-bg); color: var(--anom); }
+pre { margin: 10px 0 0; padding: 12px 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--text2); overflow-x: auto; }
+.note { color: var(--muted); font-size: 13px; margin: 8px 0 0; max-width: 90ch; }
 
-.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 24px; }
-.metrics + .metrics { margin-top: 14px; }
-.metric .lab { font-size: 13px; color: var(--text2); }
-.metric .val { font-size: 30px; line-height: 1.25; font-weight: 400; font-variant-numeric: tabular-nums; }
-.metric .val.empty { color: var(--muted); }
-.metric .sub { font-size: 12px; color: var(--muted); }
-.metric .val.a { color: var(--anom); }
-
-.tbl { background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 13px; }
-th, td { padding: 7px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; vertical-align: top; }
-tr:last-child td, tr:last-child th { border-bottom: 0; }
-thead th { color: var(--muted); font-weight: 400; font-size: 12px; }
-th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
-.kv th { width: 210px; color: var(--muted); font-weight: 400; font-size: 12px; white-space: nowrap; }
-.kv td { white-space: normal; overflow-wrap: anywhere; color: var(--text2); }
-td.wrap { white-space: normal; overflow-wrap: anywhere; }
-.wrap { white-space: normal; overflow-wrap: anywhere; }
-.empty-row td { text-align: center; color: var(--muted); padding: 18px; white-space: normal; }
-.mono { font-family: var(--mono); font-size: 12px; }
-.muted { color: var(--muted); }
-
-tr.conn { cursor: pointer; }
-tr.conn:hover td { background: var(--elev); }
-tr.conn.anom td, tr.conn.anom:hover td { background: var(--anom-bg); color: var(--anom); }
-tr.conn[aria-expanded=true] td:first-child { box-shadow: inset 3px 0 0 var(--text); }
-tr.conn.fresh.anom td { animation: flash 1.4s ease-out; }
-@keyframes flash { from { background: #8a2530; } to { background: var(--anom-bg); } }
-tr.det td { background: var(--bg2); white-space: normal; color: var(--text2); padding: 12px 16px; }
-tr.det ul { margin: 6px 0 0; padding-left: 18px; }
-tr.det .mono { color: var(--mutedl); overflow-wrap: anywhere; }
-
-.ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-bottom: 12px; }
-.ctrl label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text2); }
-.ctrl output { font-variant-numeric: tabular-nums; min-width: 3.2ch; color: var(--text); }
-input[type=range] { accent-color: var(--anom); width: 160px; }
-.btn { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 18px; font-size: 13px; cursor: pointer; color: var(--text2); }
-.btn:hover:not(:disabled) { border-color: var(--mutedl); color: var(--text); }
-.btn:active:not(:disabled) { background: var(--elev); }
-.btn:disabled { color: var(--muted); cursor: not-allowed; }
-.btn.wide { width: 100%; }
-
-#strip { display: block; width: 100%; height: 120px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
-.key { display: flex; gap: 18px; color: var(--muted); font-size: 12px; margin-top: 6px; }
-.key span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; background: var(--muted); opacity: .6; }
-.key span.a::before { background: var(--anom); opacity: 1; }
-
-.sev { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-.sev.high { background: var(--anom-bg); color: var(--anom); }
-.sev.unsafe { background: var(--anom-bg); color: var(--anom); }
-.sev.medium { background: var(--warn-bg); color: var(--warn); }
-.sev.info { background: var(--elev); color: var(--mutedl); }
-.sev.safe { background: var(--ok-bg); color: var(--ok); }
-.bt-card { border: 1px solid var(--border); border-radius: 12px; padding: 18px; background: var(--card); }
-.bt-row { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+/* ---------- browser monitor ---------- */
+.bt-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .bt-row:last-of-type { border-bottom: none; }
-.bt-lab { color: var(--muted); font-size: 13px; }
+.bt-lab { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .bt-val { font-size: 13px; text-align: right; }
-.bt-verdict { margin: 14px 0; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 14px; text-align: center; }
+.bt-verdict { margin: 14px 0; padding: 12px 14px; border-radius: 12px; font-family: var(--head); letter-spacing: .04em; font-size: 20px; text-align: center; }
 .bt-verdict.safe { background: var(--ok-bg); color: var(--ok); }
 .bt-verdict.medium { background: var(--warn-bg); color: var(--warn); }
 .bt-verdict.unsafe { background: var(--anom-bg); color: var(--anom); }
 .bt-indicators { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--text2); }
 .bt-indicators li { margin: 3px 0; }
-.bt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
-.bt-tile { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
-.bt-tile-lab { font-size: 12px; color: var(--muted); }
-.bt-tile-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+.bt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+.bt-tile { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+.bt-tile-lab { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.bt-tile-val { font-family: var(--head); font-size: 20px; margin-top: 2px; }
+.bt-tile.ok { background: var(--ok-bg); border-color: #C5DDD2; }
 .bt-tile.ok .bt-tile-val { color: var(--ok); }
+.bt-tile.warn { background: var(--warn-bg); }
 .bt-tile.warn .bt-tile-val { color: var(--warn); }
+.bt-tile.bad { background: var(--anom-bg); border-color: #EBB5B0; }
 .bt-tile.bad .bt-tile-val { color: var(--anom); }
 
-hr { border: 0; border-top: 1px solid var(--border); margin: 34px 0 30px; }
-pre { margin: 10px 0 0; padding: 12px 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--text2); overflow-x: auto; }
-.foot { margin-top: 28px; color: var(--muted); font-size: 13px; max-width: 90ch; }
-[hidden] { display: none !important; }
-
-@media (max-width: 800px) {
-  .page { padding: 22px 16px 40px; }
-  h1 { font-size: 26px; }
-  .metrics { grid-template-columns: 1fr 1fr; }
-  .kv th { width: 130px; }
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .grid { grid-template-columns: 1fr; }
+  .tiles, .metrics { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .side { position: static; height: auto; flex-direction: column; padding: 14px 12px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .brand { padding-bottom: 12px; border-bottom: 0; }
+  .side .lab, .spacer { display: none; }
+  .nav { flex-direction: row; overflow-x: auto; gap: 6px; }
+  .nav button { width: auto; white-space: nowrap; padding: 9px 14px; }
+  .side-chip { margin-top: 10px; }
+  .top { padding: 18px 16px 14px; }
+  h1 { font-size: 30px; }
+  .stat { padding: 0 14px; }
+  .view { padding: 16px 14px 40px; }
 }
 @media (max-width: 560px) {
-  .page { padding: 16px 12px 36px; }
-  h1 { font-size: 22px; margin-bottom: 14px; }
-  h2 { font-size: 17px; }
-  section + section { margin-top: 22px; }
-  .metrics { gap: 14px 12px; }
-  .metric .lab { font-size: 12px; }
-  .metric .val { font-size: 22px; }
-  .metric .sub { font-size: 11px; }
-  .kv th { width: 96px; font-size: 11px; padding: 7px 8px; }
-  .kv td { padding: 7px 8px; }
-  table { font-size: 12px; }
-  th, td { padding: 6px 8px; }
-  .banner { padding: 10px 12px; font-size: 13px; }
-  .ctrl { gap: 10px 14px; }
-  .ctrl label { flex-wrap: wrap; }
+  .tiles, .metrics { gap: 10px; }
+  .tile, .metric { padding: 12px 14px; }
+  .tile .val, .metric .val { font-size: 28px; }
+  .stats { flex-wrap: wrap; row-gap: 8px; }
+  .card { padding: 16px; }
   input[type=range] { width: 120px; }
-  .btn { padding: 8px 14px; }
-  .bt-card { padding: 14px; }
-  .bt-row { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .bt-val { text-align: left; width: 100%; }
-  .bt-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .bt-tile { padding: 8px 10px; }
-  .bt-verdict { font-size: 13px; padding: 9px 12px; }
-  #strip { height: 90px; }
+  #strip { height: 140px; }
+  .bt-row { flex-direction: column; gap: 2px; }
+  .bt-val { text-align: left; }
+  table { font-size: 12px; }
+  th, td { padding: 7px 9px; }
 }
-@media (prefers-reduced-motion: reduce) { tr.conn.fresh.anom td { animation: none; } }
+@media (prefers-reduced-motion: reduce) { tr.conn.fresh.anom td { animation: none; } .d-arc { transition: none; } }
 </style>
 </head>
 <body>
-<main class="page">
+<div class="app">
 
-  <h1>APIShield: Live System Dashboard</h1>
-
-  <div class="banner idle" id="agent" role="status"></div>
-  <div id="howto" hidden>
-    <p class="note">Live data from a laptop or PC needs a small program running on that computer, because a web page is not allowed to look at your processes or network on its own. Run it like this, then open the address it prints:</p>
-    <pre>pip install psutil
-python apishield.py</pre>
-  </div>
-
-  <section aria-labelledby="h-where" style="margin-top:28px">
-    <h2 id="h-where">Where this site is open</h2>
-    <div class="tbl"><table class="kv"><tbody id="where"></tbody></table></div>
-    <p class="note">This is everything a web page can see about your device without help. It cannot see your files, processes or network traffic.</p>
-  </section>
-
-  <section aria-labelledby="h-pc">
-    <h2 id="h-pc">This computer</h2>
-    <div class="metrics">
-      <div class="metric"><div class="lab">CPU</div><div class="val empty" id="m-cpu">--</div><div class="sub" id="s-cpu">&nbsp;</div></div>
-      <div class="metric"><div class="lab">Memory</div><div class="val empty" id="m-mem">--</div><div class="sub" id="s-mem">&nbsp;</div></div>
-      <div class="metric"><div class="lab">Disk</div><div class="val empty" id="m-disk">--</div><div class="sub" id="s-disk">&nbsp;</div></div>
-      <div class="metric"><div class="lab">Processes</div><div class="val empty" id="m-proc">--</div><div class="sub" id="s-proc">&nbsp;</div></div>
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div><b>APIShield</b><span>Live system console</span></div>
     </div>
-    <div class="metrics">
-      <div class="metric"><div class="lab">Download</div><div class="val empty" id="m-down">--</div></div>
-      <div class="metric"><div class="lab">Upload</div><div class="val empty" id="m-up">--</div></div>
-      <div class="metric"><div class="lab">Open connections</div><div class="val empty" id="m-conn">--</div></div>
-      <div class="metric"><div class="lab">Anomalies in recent connections</div><div class="val empty" id="m-anom">--</div></div>
+    <div class="lab">Workspace</div>
+    <nav class="nav" aria-label="Pages">
+      <button type="button" data-page="overview">Overview</button>
+      <button type="button" data-page="network">Network</button>
+      <button type="button" data-page="browser">Browser</button>
+      <button type="button" data-page="scan">Scan</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="side-chip off" id="agent-card">
+      <div class="lab" style="padding:0">Agent</div>
+      <div id="agent" role="status">Not running</div>
+      <small>Local only &middot; 127.0.0.1</small>
     </div>
-    <div class="tbl" style="margin-top:16px"><table class="kv"><tbody id="host"><tr class="empty-row"><td colspan="2">Waiting for the agent.</td></tr></tbody></table></div>
-  </section>
+  </aside>
 
-  <section aria-labelledby="h-strip">
-    <h2 id="h-strip">Anomaly score, last 60 connections</h2>
-    <div class="ctrl">
-      <label for="thr">Alert threshold <input id="thr" type="range" min="0.20" max="0.95" step="0.01" value="0.60"> <output id="thr-out" for="thr">0.60</output></label>
-      <button class="btn" type="button" id="pause">Pause feed</button>
-    </div>
-    <svg id="strip" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Bar chart of the last 60 connection scores"></svg>
-    <div class="key"><span>Normal</span><span class="a">Anomaly</span></div>
-  </section>
-
-  <section aria-labelledby="h-feed">
-    <h2 id="h-feed">Live network activity</h2>
-    <div class="tbl">
-      <table>
-        <thead><tr><th>time</th><th>process</th><th>remote</th><th class="num">port</th><th class="num">score</th><th>verdict</th></tr></thead>
-        <tbody id="feed"><tr class="empty-row"><td colspan="6">No live data. Start the agent to see connections as they happen.</td></tr></tbody>
-      </table>
-    </div>
-    <p class="note">Select a row to see why it got its score. Scores combine a small deep-learning model (an autoencoder trained live on this computer's own traffic) with transparent rules that look at the program's location, the destination and the port.</p>
-  </section>
-
-  <section aria-labelledby="h-procs">
-    <h2 id="h-procs">Processes with network activity</h2>
-    <div class="tbl">
-      <table>
-        <thead><tr><th class="num">pid</th><th>name</th><th>user</th><th class="num">cpu %</th><th class="num">memory MB</th><th class="num">connections</th><th class="num">top score</th></tr></thead>
-        <tbody id="procs"><tr class="empty-row"><td colspan="7">No live data.</td></tr></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section aria-labelledby="h-bt">
-    <h2 id="h-bt">Live browser threat monitor</h2>
-    <div class="banner idle" id="bt-support"></div>
-    <div class="bt-card" id="bt-card" hidden>
-      <div class="bt-row"><span class="bt-lab">Browser</span><span class="bt-val" id="bt-browser">&mdash;</span></div>
-      <div class="bt-row"><span class="bt-lab">Current activity</span><span class="bt-val wrap mono" id="bt-url">&mdash;</span></div>
-      <div class="bt-verdict" id="bt-verdict"></div>
-      <div class="bt-row"><span class="bt-lab">Category</span><span class="bt-val" id="bt-category">&mdash;</span></div>
-      <ul class="bt-indicators" id="bt-indicators"></ul>
-      <div class="bt-grid">
-        <div class="bt-tile" id="bt-theft"><div class="bt-tile-lab">Data theft</div><div class="bt-tile-val">NOT DETECTED</div></div>
-        <div class="bt-tile ok"><div class="bt-tile-lab">Network</div><div class="bt-tile-val">MONITORED</div></div>
+  <div class="main">
+    <header class="top">
+      <div>
+        <div class="lab" id="eyebrow">System overview</div>
+        <h1 id="title">Live system</h1>
       </div>
-    </div>
-    <div class="tbl" style="margin-top:16px">
-      <table>
-        <thead><tr><th>severity</th><th>type</th><th>site / file</th><th>details</th></tr></thead>
-        <tbody id="bt-feed"><tr class="empty-row"><td colspan="4">No browser activity yet. Install the APIShield browser extension to see live activity here.</td></tr></tbody>
-      </table>
-    </div>
-    <p class="note">This section needs the free APIShield browser extension, because a webpage cannot see what other tabs are doing on its own. The extension only sends the current page's address and download names to this agent on your own computer (127.0.0.1) - never anywhere else. Classification is heuristic (pattern-based): APIShield looks for several risk indicators together and labels uncertain cases "Suspicious", not "Malicious" - it does not use a live threat-intelligence database, so treat SAFE as "no obvious red flags found", not a guarantee.</p>
-  </section>
+      <div class="stats">
+        <div class="stat"><div class="lab">Computer</div><div class="v" id="hd-host">--</div></div>
+        <div class="stat"><div class="lab">Signed in as</div><div class="v" id="hd-user">--</div></div>
+        <div class="stat"><div class="lab">Up for</div><div class="v" id="hd-up">--</div></div>
+      </div>
+    </header>
 
-  <hr>
+    <!-- ===================== OVERVIEW ===================== -->
+    <main class="view" id="view-overview">
+      <div class="card" id="howto" hidden style="margin-bottom:20px">
+        <p class="note" style="margin-top:0">Live data needs a small program running on this computer, because a web page cannot look at your processes or network on its own. Run it, then open the address it prints:</p>
+        <pre>pip install psutil
+python apishield.py</pre>
+      </div>
+      <div class="caution" id="host-notes" hidden></div>
 
-  <section aria-labelledby="h-scan">
-    <h2 id="h-scan">Scan this computer</h2>
-    <button class="btn wide" type="button" id="scan" disabled>Scan now</button>
-    <div id="scan-out" aria-live="polite" style="margin-top:16px">
-      <div class="banner idle">The scan checks running programs, open connections, listening ports, startup entries, the hosts file and the firewall. It only reads. It never changes or stops anything.</div>
-    </div>
-  </section>
+      <div class="tiles">
+        <div class="tile"><div class="lab">CPU</div><div class="val empty" id="m-cpu">--</div><div class="sub" id="s-cpu">&nbsp;</div></div>
+        <div class="tile"><div class="lab">Memory</div><div class="val empty" id="m-mem">--</div><div class="sub" id="s-mem">&nbsp;</div></div>
+        <div class="tile"><div class="lab">Disk</div><div class="val empty" id="m-disk">--</div><div class="sub" id="s-disk">&nbsp;</div></div>
+        <div class="tile key" id="tile-anom"><div class="lab">Anomalies</div><div class="val empty" id="m-anom">--</div><div class="sub" id="s-anom">&nbsp;</div></div>
+      </div>
 
-  <p class="foot">The agent listens only on this computer (127.0.0.1) and other websites are not allowed to read from it. Nothing is sent to any server. Website names come from reverse DNS lookups through your normal DNS. It cannot read the contents of HTTPS traffic, passwords or messages.</p>
-</main>
+      <div class="grid" style="margin-top:20px">
+        <div class="card" id="donut-card">
+          <div class="card-head"><h2>Threat level</h2><span class="lab">Highest score</span></div>
+          <div class="donut-row">
+            <div class="donut">
+              <svg viewBox="0 0 140 140" aria-hidden="true">
+                <circle class="d-track" cx="70" cy="70" r="56"/>
+                <circle class="d-arc" id="d-arc" cx="70" cy="70" r="56" transform="rotate(-90 70 70)" stroke-dasharray="0 351.86"/>
+              </svg>
+              <div class="mid"><div id="d-num">--</div><div id="d-lab">OFFLINE</div></div>
+            </div>
+            <div class="kvlist">
+              <div><span class="k">Download</span><span class="val empty" id="m-down">--</span></div>
+              <div><span class="k">Upload</span><span class="val empty" id="m-up">--</span></div>
+              <div><span class="k">Connections</span><span class="val empty" id="m-conn">--</span></div>
+              <div><span class="k">Processes</span><span><span class="val empty" id="m-proc">--</span><span class="sub" id="s-proc"></span></span></div>
+            </div>
+          </div>
+          <p class="cap">Highest score among recent connections.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Anomaly score</h2><span class="lab">Last 60 connections</span></div>
+          <div class="ctrl">
+            <label for="thr">Alert threshold <input id="thr" type="range" min="0.20" max="0.95" step="0.01" value="0.60"> <output id="thr-out" for="thr">0.60</output></label>
+            <button class="btn" type="button" id="pause">Pause feed</button>
+          </div>
+          <div class="chart-wrap">
+            <svg id="strip" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Bar chart of the last 60 connection scores"></svg>
+            <span class="ax t">1.0</span><span class="ax b">0</span>
+            <span id="thr-tag">0.60</span>
+          </div>
+          <div class="key"><span>Normal</span><span class="a">Anomaly</span></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================== NETWORK ===================== -->
+    <section class="view" id="view-network" hidden>
+      <div class="card">
+        <div class="card-head"><h2>Live network activity</h2><span class="lab">Newest first</span></div>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>time</th><th>process</th><th>remote</th><th class="num">port</th><th class="num">score</th><th>verdict</th></tr></thead>
+            <tbody id="feed"><tr class="empty-row"><td colspan="6">No live data. Start the agent to see connections as they happen.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="cap">Click a row to see why it got its score. Scores mix an autoencoder with rule checks.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Processes with network activity</h2><span class="lab">Red = flagged</span></div>
+        <div class="tbl">
+          <table>
+            <thead><tr><th class="num">pid</th><th>name</th><th>user</th><th class="num">cpu %</th><th class="num">memory MB</th><th class="num">connections</th><th class="num">top score</th></tr></thead>
+            <tbody id="procs"><tr class="empty-row"><td colspan="7">No live data.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== BROWSER ===================== -->
+    <section class="view" id="view-browser" hidden>
+      <div class="banner idle" id="bt-support"></div>
+      <div class="card" id="bt-card" hidden>
+        <div class="card-head"><h2>Current page</h2><span class="lab">From the extension</span></div>
+        <div class="bt-row"><span class="bt-lab">Browser</span><span class="bt-val" id="bt-browser">&mdash;</span></div>
+        <div class="bt-row"><span class="bt-lab">Activity</span><span class="bt-val wrap mono" id="bt-url">&mdash;</span></div>
+        <div class="bt-verdict" id="bt-verdict"></div>
+        <div class="bt-row"><span class="bt-lab">Category</span><span class="bt-val" id="bt-category">&mdash;</span></div>
+        <ul class="bt-indicators" id="bt-indicators"></ul>
+        <div class="bt-grid">
+          <div class="bt-tile" id="bt-theft"><div class="bt-tile-lab">Data theft</div><div class="bt-tile-val">NOT DETECTED</div></div>
+          <div class="bt-tile ok"><div class="bt-tile-lab">Network</div><div class="bt-tile-val">MONITORED</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Browser events</h2><span class="lab">Pages and downloads</span></div>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>severity</th><th>type</th><th>site / file</th><th>details</th></tr></thead>
+            <tbody id="bt-feed"><tr class="empty-row"><td colspan="4">No browser activity yet. Install the APIShield browser extension to see live activity here.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="cap">Heuristic checks, not a guarantee. SAFE means no obvious red flags found.</p>
+      </div>
+    </section>
+
+    <!-- ===================== SCAN ===================== -->
+    <section class="view" id="view-scan" hidden>
+      <div class="card">
+        <div class="card-head"><h2>Scan this computer</h2><span class="lab">Read only</span></div>
+        <button class="btn alt wide" type="button" id="scan" disabled>Scan now</button>
+        <div id="scan-out" aria-live="polite" style="margin-top:16px">
+          <div class="banner idle">Checks programs, connections, ports, startup entries, the hosts file and the firewall. It never changes or stops anything.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
 
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ICON_OK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>';
   var ICON_INFO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.9v.1"/></svg>';
 
   var threshold = 0.60, paused = false, online = false, last = null, expanded = null, seenIds = {}, firstRender = true;
+  var H = 120, CIRC = 351.86;
 
-
-
-  /* ---------- where this site is open (browser side) ---------- */
-  function browserName() {
-    var ua = navigator.userAgent, m;
-    if ((m = ua.match(/Edg\/([\d.]+)/))) return 'Microsoft Edge ' + m[1].split('.')[0];
-    if ((m = ua.match(/OPR\/([\d.]+)/))) return 'Opera ' + m[1].split('.')[0];
-    if ((m = ua.match(/Firefox\/([\d.]+)/))) return 'Firefox ' + m[1].split('.')[0];
-    if ((m = ua.match(/Chrome\/([\d.]+)/))) return 'Chrome ' + m[1].split('.')[0];
-    if ((m = ua.match(/Version\/([\d.]+).*Safari/))) return 'Safari ' + m[1].split('.')[0];
-    return 'Unknown browser';
+  /* ---------- page switching ---------- */
+  var PAGES = {
+    overview: ['System overview', 'Live system'],
+    network: ['Live traffic', 'Network activity'],
+    browser: ['Browser monitor', 'Browser threats'],
+    scan: ['On-demand check', 'Scan this computer']
+  };
+  function show(page) {
+    if (!PAGES[page]) page = 'overview';
+    $$('.view').forEach(function (v) { v.hidden = v.id !== 'view-' + page; });
+    $$('.nav button').forEach(function (b) {
+      var on = b.getAttribute('data-page') === page;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    $('#eyebrow').textContent = PAGES[page][0];
+    $('#title').textContent = PAGES[page][1];
+    try { history.replaceState(null, '', '#' + page); } catch (e) {}
+    window.scrollTo(0, 0);
   }
-  function osName() {
-    var ua = navigator.userAgent;
-    if (/Windows NT 10/.test(ua)) return 'Windows 10 or 11';
-    if (/Windows NT/.test(ua)) return 'Windows';
-    if (/Android/.test(ua)) return 'Android';
-    if (/iPhone|iPad/.test(ua)) return 'iOS';
-    if (/Mac OS X/.test(ua)) return 'macOS';
-    if (/Linux/.test(ua)) return 'Linux';
-    return (navigator.userAgentData && navigator.userAgentData.platform) || 'Unknown';
-  }
-  function openedFrom() {
-    var h = location.hostname;
-    if (location.protocol === 'file:') return 'A file on this computer';
-    if (h === '127.0.0.1' || h === 'localhost') return 'This computer (local APIShield agent)';
-    return 'The website ' + h;
-  }
-  function renderWhere(battery) {
-    var c = navigator.connection || {}, tz = '';
-    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
-    var rows = [
-      ['Page address', location.href],
-      ['Opened from', openedFrom()],
-      ['Browser', browserName()],
-      ['Operating system', osName()],
-      ['Screen', screen.width + ' x ' + screen.height + ' at ' + (window.devicePixelRatio || 1) + 'x'],
-      ['Language and time zone', (navigator.language || '') + (tz ? ', ' + tz : '')],
-      ['Processor threads', navigator.hardwareConcurrency || 'Not shared by this browser'],
-      ['Device memory', navigator.deviceMemory ? 'About ' + navigator.deviceMemory + ' GB (browsers round this)' : 'Not shared by this browser'],
-      ['Network', (navigator.onLine ? 'Online' : 'Offline') + (c.effectiveType ? ', ' + c.effectiveType + ' connection' : '') + (c.downlink ? ', about ' + c.downlink + ' Mbps' : '')],
-      ['Battery', battery || 'Not shared by this browser']
-    ];
-    $('#where').innerHTML = rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
-  }
-  renderWhere();
-  if (navigator.getBattery) {
-    navigator.getBattery().then(function (b) {
-      renderWhere(Math.round(b.level * 100) + '%' + (b.charging ? ', charging' : ', on battery'));
-    }).catch(function () {});
-  }
+  $('.nav').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-page]');
+    if (b) show(b.getAttribute('data-page'));
+  });
+  show((location.hash || '').replace('#', ''));
 
   /* ---------- helpers ---------- */
   function setVal(id, text, sub) {
@@ -338,24 +435,43 @@ python apishield.py</pre>
   }
   function isAnom(e) { return e.score >= threshold; }
 
+  function placeTag() {
+    var ty = H - threshold * (H - 6);
+    var tag = $('#thr-tag');
+    tag.style.top = (ty / H * 100) + '%';
+    tag.textContent = 'threshold ' + threshold.toFixed(2);
+  }
+
+  function setDonut(score) {
+    var arc = $('#d-arc'), card = $('#donut-card');
+    if (score == null) {
+      arc.setAttribute('stroke-dasharray', '0 ' + CIRC);
+      $('#d-num').textContent = '--'; $('#d-lab').textContent = 'OFFLINE';
+      card.className = 'card';
+      return;
+    }
+    var lvl = score >= threshold ? 'high' : (score >= threshold * 0.6 ? 'mid' : 'low');
+    arc.setAttribute('stroke-dasharray', (CIRC * Math.min(1, score)).toFixed(1) + ' ' + CIRC);
+    $('#d-num').textContent = Math.round(score * 100);
+    $('#d-lab').textContent = { high: 'ELEVATED', mid: 'MODERATE', low: 'LOW' }[lvl];
+    card.className = 'card lvl-' + lvl;
+  }
+
   /* ---------- agent state ---------- */
   function setOnline(on, host) {
     online = on;
-    var b = $('#agent');
-    if (on) {
-      b.className = 'banner good';
-      b.innerHTML = ICON_OK + '<span>Connected to the APIShield agent on ' + esc(host) + '. Live data below comes from this computer.</span>';
-    } else {
-      b.className = 'banner idle';
-      b.innerHTML = ICON_INFO + '<span>The APIShield agent is not running, so only browser information is shown. Start the agent on your laptop or PC to see live system data.</span>';
-    }
+    $('#agent-card').className = 'side-chip ' + (on ? 'on' : 'off');
+    $('#agent').textContent = on ? 'Connected \u00b7 ' + host : 'Agent not running';
     $('#howto').hidden = on;
     $('#scan').disabled = !on;
   }
 
   function renderOffline() {
-    ['#m-cpu', '#m-mem', '#m-disk', '#m-proc', '#m-down', '#m-up', '#m-conn', '#m-anom'].forEach(function (id) { setVal(id, '--', ''); });
-    $('#host').innerHTML = '<tr class="empty-row"><td colspan="2">Waiting for the agent.</td></tr>';
+    ['#m-cpu', '#m-mem', '#m-disk', '#m-anom', '#m-down', '#m-up', '#m-conn', '#m-proc'].forEach(function (id) { setVal(id, '--', ''); });
+    $('#tile-anom').classList.remove('flag');
+    ['#hd-host', '#hd-user', '#hd-up'].forEach(function (id) { $(id).textContent = '--'; });
+    $('#host-notes').hidden = true;
+    setDonut(null);
     $('#feed').innerHTML = '<tr class="empty-row"><td colspan="6">No live data. Start the agent to see connections as they happen.</td></tr>';
     $('#procs').innerHTML = '<tr class="empty-row"><td colspan="7">No live data.</td></tr>';
     $('#strip').innerHTML = '';
@@ -376,16 +492,21 @@ python apishield.py</pre>
     setVal('#m-up', rate(m.net_up));
     setVal('#m-conn', String(m.conn_count));
     var na = events.filter(isAnom).length;
-    setVal('#m-anom', String(na));
-    $('#m-anom').classList.toggle('a', na > 0);
+    setVal('#m-anom', String(na), 'in recent connections');
+    $('#tile-anom').classList.toggle('flag', na > 0);
 
-    var hostRows = [
-      ['Computer name', h.hostname], ['Operating system', h.os], ['Signed in as', h.user],
-      ['Privileges', h.admin ? 'Administrator (full process details)' : 'Standard user (some process details are hidden; run as administrator for all)'],
-      ['Up for', uptime(h.boot_time)]
-    ];
-    (d.notes || []).forEach(function (n) { hostRows.push(['Note', n]); });
-    $('#host').innerHTML = hostRows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+    var top = events.reduce(function (mx, e) { return Math.max(mx, e.score); }, 0);
+    setDonut(top);
+
+    $('#hd-host').textContent = h.hostname + ' \u00b7 ' + h.os;
+    $('#hd-user').textContent = h.user;
+    $('#hd-up').textContent = uptime(h.boot_time);
+    var notes = [];
+    if (!h.admin) notes.push('Standard user: some process details are hidden. Run as administrator to see all.');
+    (d.notes || []).forEach(function (n) { notes.push(n); });
+    var nb = $('#host-notes');
+    nb.textContent = notes.join(' \u00b7 ');
+    nb.hidden = !notes.length;
 
     renderStrip(events);
     renderFeed(events);
@@ -400,10 +521,12 @@ python apishield.py</pre>
     var card = $('#bt-card'), sup = $('#bt-support');
     if (!bt || !bt.events || !bt.events.length) {
       card.hidden = true;
+      sup.className = 'banner idle';
       sup.innerHTML = ICON_INFO + '<span>No data yet. Install the APIShield browser extension so the dashboard can see what your browser is doing.</span>';
       $('#bt-feed').innerHTML = '<tr class="empty-row"><td colspan="4">No browser activity yet. Install the APIShield browser extension to see live activity here.</td></tr>';
       return;
     }
+    sup.className = 'banner good';
     sup.innerHTML = ICON_OK + '<span>Receiving live activity from the browser extension.</span>';
     card.hidden = false;
     var st = bt.status;
@@ -430,25 +553,31 @@ python apishield.py</pre>
   }
 
   function renderStrip(events) {
-    var N = 60, list = events.slice(0, N).reverse(), off = N - list.length, H = 120, out = '', i;
+    var N = 60, list = events.slice(0, N).reverse(), off = N - list.length, out = '', i;
+    [0.25, 0.5, 0.75].forEach(function (g) {
+      var gy = H - g * (H - 6);
+      out += '<line x1="0" x2="600" y1="' + gy + '" y2="' + gy + '" stroke="#E4DFD3" vector-effect="non-scaling-stroke"/>';
+    });
     for (i = 0; i < list.length; i++) {
       var e = list[i], bh = Math.max(2, e.score * (H - 6)), a = isAnom(e);
-      out += '<rect x="' + ((off + i) * 10 + 1) + '" y="' + (H - bh) + '" width="8" height="' + bh + '" rx="1" fill="' + (a ? '#FF6B6B' : '#888888') + '" opacity="' + (a ? 1 : 0.55) + '"/>';
+      out += '<rect x="' + ((off + i) * 10 + 1) + '" y="' + (H - bh) + '" width="8" height="' + bh + '" rx="1" fill="' + (a ? '#B3261E' : '#B9B3A3') + '"><title>' + esc(e.proc) + ' \u00b7 ' + e.score.toFixed(2) + '</title></rect>';
     }
     var ty = H - threshold * (H - 6);
-    out += '<line x1="0" x2="600" y1="' + ty + '" y2="' + ty + '" stroke="#AAAAAA" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>';
+    out += '<line x1="0" x2="600" y1="' + ty + '" y2="' + ty + '" stroke="#E0A030" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>';
     $('#strip').innerHTML = out;
+    placeTag();
   }
 
   function renderFeed(events) {
     if (!events.length) { $('#feed').innerHTML = '<tr class="empty-row"><td colspan="6">No outgoing connections yet.</td></tr>'; return; }
     var html = '';
     events.slice(0, 25).forEach(function (e) {
-      var a = isAnom(e), fresh = !firstRender && !seenIds[e.id], open = expanded === e.id;
+      var a = isAnom(e), fresh = !firstRender && !seenIds[e.id], open = expanded === e.id, remote = e.domain || e.ip;
       seenIds[e.id] = true;
       html += '<tr class="conn' + (a ? ' anom' : '') + (fresh ? ' fresh' : '') + '" tabindex="0" data-id="' + e.id + '" aria-expanded="' + open + '">' +
-        '<td>' + clock(e.t) + '</td><td>' + esc(e.proc) + '</td><td>' + esc(e.domain || e.ip) + '</td>' +
-        '<td class="num">' + e.port + '</td><td class="num">' + e.score.toFixed(2) + '</td><td>' + (a ? 'Anomaly' : 'Normal') + '</td></tr>';
+        '<td class="mono">' + clock(e.t) + '</td><td>' + esc(e.proc) + '</td><td class="rem" title="' + esc(remote) + '">' + esc(remote) + '</td>' +
+        '<td class="num">' + e.port + '</td><td class="num">' + e.score.toFixed(2) + '</td>' +
+        '<td>' + (a ? '<span class="pill bad">Anomaly</span>' : '<span class="pill ok">Normal</span>') + '</td></tr>';
       if (open) {
         html += '<tr class="det"><td colspan="6"><b>' + (a ? 'Why it was flagged' : 'What the rules saw') + '</b><ul>' +
           e.reasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
@@ -462,7 +591,7 @@ python apishield.py</pre>
     if (!list.length) { $('#procs').innerHTML = '<tr class="empty-row"><td colspan="7">No processes are using the network right now.</td></tr>'; return; }
     $('#procs').innerHTML = list.map(function (p) {
       var a = p.top_score >= threshold;
-      return '<tr' + (a ? ' class="conn anom"' : '') + '><td class="num">' + p.pid + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.user || '') + '</td>' +
+      return '<tr' + (a ? ' class="anom"' : '') + '><td class="num">' + p.pid + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.user || '') + '</td>' +
         '<td class="num">' + p.cpu.toFixed(1) + '</td><td class="num">' + p.mem_mb.toFixed(0) + '</td><td class="num">' + p.conns + '</td><td class="num">' + p.top_score.toFixed(2) + '</td></tr>';
     }).join('');
   }
@@ -482,7 +611,7 @@ python apishield.py</pre>
   $('#thr').addEventListener('input', function (e) {
     threshold = Number(e.target.value);
     $('#thr-out').textContent = threshold.toFixed(2);
-    if (last) render(last);
+    if (last) render(last); else placeTag();
   });
   $('#pause').addEventListener('click', function () {
     paused = !paused;
@@ -499,6 +628,7 @@ python apishield.py</pre>
       .then(function () { setTimeout(poll, 2000); });
   }
   setOnline(false);
+  placeTag();
   poll();
 
   /* ---------- scan ---------- */
@@ -514,7 +644,7 @@ python apishield.py</pre>
         var f = s.findings.slice().sort(function (a, b) { return order[a.severity] - order[b.severity]; });
         var bad = f.filter(function (x) { return x.severity !== 'info'; }).length;
         var threats = f.filter(function (x) { return x.severity === 'high'; }).length;
-        var html = '<div class="metrics" style="margin-bottom:16px">' +
+        var html = '<div class="metrics">' +
           '<div class="metric"><div class="lab">Processes checked</div><div class="val">' + s.summary.processes + '</div></div>' +
           '<div class="metric"><div class="lab">Connections checked</div><div class="val">' + s.summary.connections + '</div></div>' +
           '<div class="metric"><div class="lab">Listening ports</div><div class="val">' + s.summary.listening + '</div></div>' +
@@ -546,7 +676,7 @@ python apishield.py</pre>
         return '<tr><td>' + esc(br.name) + '</td><td>' + esc(br.profile) + '</td><td class="num">' + br.extensions.length + '</td>' +
           '<td class="num">' + (br.saved_logins == null ? '\u2014' : br.saved_logins) + '</td><td class="wrap muted">' + domains + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<p class="note">Saved-login counts only - the encrypted password values are never opened. Recent domains are shown for your own review only.</p>';
+      '<p class="note">Saved-login counts only. Encrypted password values are never opened.</p>';
     return html;
   }
 })();
