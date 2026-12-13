@@ -3,7 +3,7 @@
   "name": "APIShield Monitor",
   "version": "1.0",
   "description": "Sends the current page address to the local APIShield agent.",
-  "permissions": ["tabs"],
+  "permissions": ["tabs", "downloads"],
   "host_permissions": ["http://127.0.0.1/*"],
   "background": { "service_worker": "background.js" }
 }
