@@ -46,7 +46,7 @@ def classify_url(url):
         indicators.append("Uses a top-level domain (.%s) that is often abused for scams" % tld)
     if domain.count("-") >= 4:
         indicators.append("Unusually long, hyphenated domain name")
-    if domain.count(".") >= 4:
+    if domain.count(".") >= 5:
         indicators.append("Unusually deep subdomain chain")
     if any(k in domain or k in path_q for k in DOWNLOAD_KEYWORDS):
         indicators.append("Page text matches wording often used by pirated-content / crack sites")
