@@ -58,7 +58,7 @@ def rule_score_connection(proc, ip, port, proc_conns):
         score += 0.35
         reasons.append("The program runs from a temporary, downloads or public folder")
     if name in SYSTEM_NAMES and exe and not norm(exe).startswith(SYSROOT):
-        score += 0.50
+        score += 0.60
         reasons.append("It has a Windows system name but is not in the Windows folder")
     if kind == "public":
         if name in LOLBINS:

@@ -42,7 +42,7 @@ except ImportError:
     sys.exit(1)
 
 import server
-from agent_old import Agent
+from agent import Agent
 from rules import is_admin
 
 HOST = "127.0.0.1"
