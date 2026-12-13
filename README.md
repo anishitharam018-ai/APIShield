@@ -33,3 +33,11 @@ Options: `--port 8765` `--no-browser` `--no-dns`
 
 - Scores are heuristic. A new, unusual connection (like a cloud sync tool on an odd port) can be flagged even when it's harmless.
 - The browser threat monitor needs a browser extension that isn't included yet, so that section stays empty.
+- The browser threat monitor works only with the included Chrome extension,
+  and checks page visits and downloads.
+
+## Browser extension
+
+1. Open `chrome://extensions` and turn on Developer mode.
+2. Click Load unpacked and select the `extension` folder.
+3. Keep the agent running on port 8765.
